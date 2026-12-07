@@ -4,7 +4,12 @@ class Summa:
         self._lue_syote = lue_syote
 
     def suorita(self):
-        self._sovelluslogiikka.plus(int(self._lue_syote()))
+        operandi = int(self._lue_syote())
+        self._edellinen_arvo = self._sovelluslogiikka.arvo()
+        self._sovelluslogiikka.plus(operandi)
+
+    def kumoa(self):
+        self._sovelluslogiikka.aseta_arvo(self._edellinen_arvo)
 
 
 class Erotus:
@@ -13,7 +18,12 @@ class Erotus:
         self._lue_syote = lue_syote
 
     def suorita(self):
-        self._sovelluslogiikka.miinus(int(self._lue_syote()))
+        operandi = int(self._lue_syote())
+        self._edellinen_arvo = self._sovelluslogiikka.arvo()
+        self._sovelluslogiikka.miinus(operandi)
+
+    def kumoa(self):
+        self._sovelluslogiikka.aseta_arvo(self._edellinen_arvo)
 
 
 class Nollaus:
@@ -21,12 +31,8 @@ class Nollaus:
         self._sovelluslogiikka = sovelluslogiikka
 
     def suorita(self):
+        self._edellinen_arvo = self._sovelluslogiikka.arvo()
         self._sovelluslogiikka.nollaa()
 
-
-class Kumoa:
-    def __init__(self, sovelluslogiikka):
-        self._sovelluslogiikka = sovelluslogiikka
-
-    def suorita(self):
-        pass
+    def kumoa(self):
+        self._sovelluslogiikka.aseta_arvo(self._edellinen_arvo)
