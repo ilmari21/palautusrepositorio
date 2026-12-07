@@ -1,4 +1,4 @@
-from matchers import All, And, HasAtLeast, HasFewerThan, PlaysIn, Or
+from matchers import All, And, HasAtLeast, HasFewerThan, Not, PlaysIn, Or
 
 
 class QueryBuilder:
@@ -7,6 +7,12 @@ class QueryBuilder:
 
     def _and(self, matcher):
         return QueryBuilder(And(self._matcher, matcher))
+
+    def and_(self, query):
+        return self._and(query.build())
+
+    def not_(self, query):
+        return self._and(Not(query.build()))
 
     def plays_in(self, team):
         return self._and(PlaysIn(team))
