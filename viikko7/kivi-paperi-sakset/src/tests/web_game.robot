@@ -41,6 +41,7 @@ Easy AI Updates The Score And Reports The Round
     Should Be Equal    ${round}[winner]    first
     Should Be Equal As Integers    ${round}[score][first]    1
     Should Be Equal As Integers    ${round}[score][second]    0
+    Should Be Equal    ${round}[gameOver]    ${FALSE}
 
 Easy AI Tracks Draws Across Rounds
     ${status}    ${game}=    Start Game    b
@@ -60,16 +61,24 @@ Easy AI Tracks Draws Across Rounds
     Should Be Equal    ${second_round}[history][0][winner]    first
     Should Be Equal    ${second_round}[history][1][winner]    draw
 
-First Player Winning Five Rounds Ends The Game
+First Player Needs A Two-Point Lead To End The Game
     ${status}    ${game}=    Start Game    b
     Should Be Equal As Integers    ${status}    201
 
-    FOR    ${move}    IN    s    k    p    s    k
+    FOR    ${move}    IN    s    k    s    k    k
         ${status}    ${round}=    Play Move    ${game}[gameId]    ${move}
         Should Be Equal As Integers    ${status}    200
     END
 
-    Should Be Equal As Integers    ${round}[score][first]    5
+    Should Be Equal As Integers    ${round}[score][first]    3
+    Should Be Equal As Integers    ${round}[score][second]    2
+    Should Be Equal    ${round}[gameOver]    ${FALSE}
+    Should Be Equal    ${round}[matchWinner]    ${NONE}
+
+    ${status}    ${round}=    Play Move    ${game}[gameId]    p
+    Should Be Equal As Integers    ${status}    200
+    Should Be Equal As Integers    ${round}[score][first]    4
+    Should Be Equal As Integers    ${round}[score][second]    2
     Should Be Equal    ${round}[gameOver]    ${TRUE}
     Should Be Equal    ${round}[matchWinner]    first
 
@@ -77,20 +86,21 @@ First Player Winning Five Rounds Ends The Game
     Should Be Equal As Integers    ${status}    409
     Should Contain    ${error}[error]    päättynyt
 
-Second Player Winning Five Rounds Ends The Game
+Second Player Wins With Three Wins And A Two-Point Lead
     ${status}    ${game}=    Start Game    b
     Should Be Equal As Integers    ${status}    201
 
-    FOR    ${move}    IN    k    p    s    k    p
+    FOR    ${move}    IN    s    p    s    k
         ${status}    ${round}=    Play Move    ${game}[gameId]    ${move}
         Should Be Equal As Integers    ${status}    200
     END
 
-    Should Be Equal As Integers    ${round}[score][second]    5
+    Should Be Equal As Integers    ${round}[score][first]    1
+    Should Be Equal As Integers    ${round}[score][second]    3
     Should Be Equal    ${round}[gameOver]    ${TRUE}
     Should Be Equal    ${round}[matchWinner]    second
 
-    ${status}    ${error}=    Play Move    ${game}[gameId]    k
+    ${status}    ${error}=    Play Move    ${game}[gameId]    p
     Should Be Equal As Integers    ${status}    409
     Should Contain    ${error}[error]    päättynyt
 

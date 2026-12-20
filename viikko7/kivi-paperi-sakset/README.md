@@ -12,7 +12,7 @@ uv run python src/web_app.py
 
 Avaa selaimessa [http://127.0.0.1:8000](http://127.0.0.1:8000). Palvelin kuuntelee vain paikallisella koneella eikä käytä porttia 5000. Pysäytä se painamalla `Ctrl+C`.
 
-Web-käyttöliittymässä voi pelata kaksinpeliä samalla laitteella tai valita helpon tai muistavan tekoälyn. Aiemmat kierrokset ja niiden tulokset näkyvät pelinäkymän alareunassa. Peli päättyy, kun jompikumpi pelaaja saavuttaa viisi voittoa. Pelitila säilyy palvelimen muistissa palvelimen käynnissäolon ajan.
+Web-käyttöliittymässä voi pelata kaksinpeliä samalla laitteella tai valita helpon tai muistavan tekoälyn. Aiemmat kierrokset ja niiden tulokset näkyvät pelinäkymän alareunassa. Peli päättyy, kun pelaajalla on vähintään kolme voittoa ja vähintään kahden voiton johto. Pelitila säilyy palvelimen muistissa palvelimen käynnissäolon ajan.
 
 ## Komentoriviversio
 
