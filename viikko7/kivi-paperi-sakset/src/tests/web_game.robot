@@ -16,6 +16,7 @@ Game Page Is Served
     Should Be Equal As Integers    ${status}    200
     Should Contain    ${page}    <title>Kivi, paperi, sakset</title>
     Should Contain    ${page}    Valitse vastustaja.
+    Should Contain    ${page}    id="round-history"
 
 All Game Modes Create A Session
     [Template]    Game Mode Creates A Session
@@ -54,6 +55,10 @@ Easy AI Tracks Draws Across Rounds
     Should Be Equal As Integers    ${second_round}[score][second]    0
     Should Be Equal As Integers    ${second_round}[score][draws]    1
     Should Be Equal    ${second_round}[gameOver]    ${FALSE}
+    Should Be Equal As Integers    ${first_round}[history][0][roundNumber]    1
+    Should Be Equal As Integers    ${second_round}[history][1][roundNumber]    2
+    Should Be Equal    ${second_round}[history][0][winner]    first
+    Should Be Equal    ${second_round}[history][1][winner]    draw
 
 First Player Winning Five Rounds Ends The Game
     ${status}    ${game}=    Start Game    b

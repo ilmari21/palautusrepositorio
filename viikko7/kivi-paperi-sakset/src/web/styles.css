@@ -385,6 +385,95 @@ h1 {
   font-size: 12px;
 }
 
+.history-section {
+  margin-top: 26px;
+  padding-top: 22px;
+  border-top: 1px solid var(--stroke);
+}
+
+.history-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.history-heading h2 {
+  margin: 0;
+  font-family: inherit;
+  font-size: 16px;
+  letter-spacing: -0.02em;
+}
+
+.history-heading p {
+  margin: 5px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.history-count {
+  min-width: 29px;
+  height: 29px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--stroke);
+  border-radius: 9px;
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.history-empty {
+  margin: 16px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+  text-align: center;
+}
+
+.round-history {
+  display: grid;
+  gap: 8px;
+  max-height: 240px;
+  overflow-y: auto;
+  margin: 14px 0 0;
+  padding: 0 4px 0 0;
+  list-style: none;
+}
+
+.history-entry {
+  display: grid;
+  gap: 5px;
+  padding: 11px 13px;
+  border: 1px solid var(--stroke);
+  border-radius: 11px;
+  background: rgb(9 15 27 / 32%);
+}
+
+.history-summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+}
+
+.history-number,
+.history-score {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.history-summary strong {
+  flex: 1;
+  color: #e8edf5;
+  font-size: 12px;
+  text-align: right;
+}
+
+.history-moves {
+  color: var(--muted);
+  font-size: 11px;
+}
+
 .error-message {
   margin: 15px 0 0;
   color: var(--danger);

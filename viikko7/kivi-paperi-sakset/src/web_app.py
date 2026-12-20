@@ -2,7 +2,7 @@ import json
 import re
 import secrets
 import threading
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -21,6 +21,7 @@ class PeliIstunto:
     peli: KiviPaperiSakset
     tyyppi: str
     odottava_siirto: str | None = None
+    kierrokset: list[dict] = field(default_factory=list)
 
 
 class KPSRequestHandler(BaseHTTPRequestHandler):
@@ -144,9 +145,21 @@ class KPSRequestHandler(BaseHTTPRequestHandler):
             else:
                 kierros = istunto.peli.pelaa_kierros(siirto)
 
-        if kierros is None:
-            self._laheta_json(400, {"error": "Siirtoa ei voitu pelata."})
-            return
+            if kierros is None:
+                self._laheta_json(400, {"error": "Siirtoa ei voitu pelata."})
+                return
+
+            kierroksen_tiedot = {
+                "roundNumber": len(istunto.kierrokset) + 1,
+                "firstMove": kierros["first_move"],
+                "secondMove": kierros["second_move"],
+                "winner": kierros["winner"],
+                "matchWinner": kierros["match_winner"],
+                "gameOver": kierros["game_over"],
+                "score": kierros["score"],
+            }
+            istunto.kierrokset.append(kierroksen_tiedot)
+            historia = list(istunto.kierrokset)
 
         self._laheta_json(
             200,
@@ -158,6 +171,7 @@ class KPSRequestHandler(BaseHTTPRequestHandler):
                 "gameOver": kierros["game_over"],
                 "matchWinner": kierros["match_winner"],
                 "score": kierros["score"],
+                "history": historia,
             },
         )
 
