@@ -10,9 +10,13 @@ Projektin lähdekoodi, web-käyttöliittymä ja testit on katselmoitu kokonaisuu
 
 **Vakavuus:** Keskitaso
 
-Jokainen uusi peli lisätään globaaliin `sessions`-sanakirjaan [src/web_app.py](../../../src/web_app.py#L15) ja poistetaan vain eksplisiittisellä DELETE-pyynnöllä [src/web_app.py](../../../src/web_app.py#L63-L72). Jos käyttäjä sulkee sivun tai sulkee palvelimen uudelleen käynnistämättä, poistoa ei tapahdu. Pitkäaikainen käyttö voi lisätä muistijalanjälkeä ja mahdollistaa palvelun resursseilla pelaamisen.
+**Tila:** Korjattu
 
-**Korjausehdotus:** Lisää istunnolle aikaraja tai poistoväli, joka poistaa pitkään käyttämättömät pelit. Lisäksi `PeliIstunto` voisi sisältää viimeisimmän käytön ajan.
+Jokainen uusi peli lisätään globaaliin `sessions`-sanakirjaan [src/web_app.py](../src/web_app.py#L15). Istuntoon lisättiin viimeisen käytön aikaleima [src/web_app.py](../src/web_app.py#L28), ja käyttöpyyntö päivittää sen [src/web_app.py](../src/web_app.py#L133).
+
+Taustaprosessi poistaa istunnot, joita ei ole käytetty 30 minuuttiin. Poisto tarkistetaan 5 minuutin välein [src/web_app.py](../src/web_app.py#L194-L211).
+
+**Korjaus:** Istuntojen vanheneminen estää poistumattomat pelit säilyvän muistissa loputtomiin.
 
 ### 2. Keskusheriäisyys on puutteellinen toisistaan riippumattomille istunnoille
 

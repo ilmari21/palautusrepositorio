@@ -2,6 +2,7 @@ import json
 import re
 import secrets
 import threading
+import time
 from dataclasses import dataclass, field
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -12,6 +13,8 @@ from kps import KiviPaperiSakset, luo_peli
 
 WEB_DIRECTORY = Path(__file__).parent / "web"
 GAME_MODES = frozenset({"a", "b", "c"})
+SESSION_TIMEOUT_SECONDS = 30 * 60
+SESSION_CLEANUP_INTERVAL_SECONDS = 5 * 60
 sessions = {}
 sessions_lock = threading.Lock()
 
@@ -22,6 +25,7 @@ class PeliIstunto:
     tyyppi: str
     odottava_siirto: str | None = None
     kierrokset: list[dict] = field(default_factory=list)
+    viimeksi_kaytetty: float = field(default_factory=time.monotonic)
 
 
 class KPSRequestHandler(BaseHTTPRequestHandler):
@@ -126,6 +130,8 @@ class KPSRequestHandler(BaseHTTPRequestHandler):
                 self._laheta_json(404, {"error": "Peliä ei löydy. Aloita uusi peli."})
                 return
 
+            istunto.viimeksi_kaytetty = time.monotonic()
+
             if istunto.peli.peli_loppunut:
                 self._laheta_json(409, {"error": "Peli on jo päättynyt."})
                 return
@@ -185,8 +191,25 @@ class KPSRequestHandler(BaseHTTPRequestHandler):
         self.wfile.write(sisalto)
 
 
+def siivoa_vanhentuneet_pelit():
+    while True:
+        time.sleep(SESSION_CLEANUP_INTERVAL_SECONDS)
+        aikaraja = time.monotonic() - SESSION_TIMEOUT_SECONDS
+        with sessions_lock:
+            vanhentuneet = [
+                tunnus
+                for tunnus, istunto in sessions.items()
+                if istunto.viimeksi_kaytetty < aikaraja
+            ]
+            for tunnus in vanhentuneet:
+                del sessions[tunnus]
+
+
 def main():
     osoite = ("127.0.0.1", 8000)
+    siivooja = threading.Thread(target=siivoa_vanhentuneet_pelit, daemon=True)
+    siivooja.start()
+
     with ThreadingHTTPServer(osoite, KPSRequestHandler) as palvelin:
         print(f"Kivi-paperi-sakset on osoitteessa http://{osoite[0]}:{osoite[1]}")
         try:
