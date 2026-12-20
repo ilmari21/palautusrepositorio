@@ -53,6 +53,41 @@ Easy AI Tracks Draws Across Rounds
     Should Be Equal As Integers    ${second_round}[score][first]    1
     Should Be Equal As Integers    ${second_round}[score][second]    0
     Should Be Equal As Integers    ${second_round}[score][draws]    1
+    Should Be Equal    ${second_round}[gameOver]    ${FALSE}
+
+First Player Winning Five Rounds Ends The Game
+    ${status}    ${game}=    Start Game    b
+    Should Be Equal As Integers    ${status}    201
+
+    FOR    ${move}    IN    s    k    p    s    k
+        ${status}    ${round}=    Play Move    ${game}[gameId]    ${move}
+        Should Be Equal As Integers    ${status}    200
+    END
+
+    Should Be Equal As Integers    ${round}[score][first]    5
+    Should Be Equal    ${round}[gameOver]    ${TRUE}
+    Should Be Equal    ${round}[matchWinner]    first
+
+    ${status}    ${error}=    Play Move    ${game}[gameId]    s
+    Should Be Equal As Integers    ${status}    409
+    Should Contain    ${error}[error]    päättynyt
+
+Second Player Winning Five Rounds Ends The Game
+    ${status}    ${game}=    Start Game    b
+    Should Be Equal As Integers    ${status}    201
+
+    FOR    ${move}    IN    k    p    s    k    p
+        ${status}    ${round}=    Play Move    ${game}[gameId]    ${move}
+        Should Be Equal As Integers    ${status}    200
+    END
+
+    Should Be Equal As Integers    ${round}[score][second]    5
+    Should Be Equal    ${round}[gameOver]    ${TRUE}
+    Should Be Equal    ${round}[matchWinner]    second
+
+    ${status}    ${error}=    Play Move    ${game}[gameId]    k
+    Should Be Equal As Integers    ${status}    409
+    Should Contain    ${error}[error]    päättynyt
 
 Advanced AI Learns The Repeated Player Move
     ${status}    ${game}=    Start Game    c

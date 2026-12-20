@@ -1,6 +1,9 @@
 from tuomari import Tuomari
 
 
+VOITTOJEN_TAVOITE = 5
+
+
 class KiviPaperiSakset:
     def __init__(self):
         self._tuomari = Tuomari()
@@ -14,12 +17,27 @@ class KiviPaperiSakset:
 
             self._nayta_tokan_siirto(kierros["second_move"])
             print(self._tuomari)
+            if kierros["game_over"]:
+                voittaja = (
+                    "Ensimmäinen pelaaja"
+                    if kierros["match_winner"] == "first"
+                    else "Toinen pelaaja"
+                )
+                print(f"{voittaja} voitti pelin!")
+                break
 
         print("Kiitos!")
         print(self._tuomari)
 
+    @property
+    def peli_loppunut(self):
+        return (
+            self._tuomari.ekan_pisteet >= VOITTOJEN_TAVOITE
+            or self._tuomari.tokan_pisteet >= VOITTOJEN_TAVOITE
+        )
+
     def pelaa_kierros(self, ekan_siirto, tokan_siirto=None):
-        if not self.onko_kelvollinen_siirto(ekan_siirto):
+        if self.peli_loppunut or not self.onko_kelvollinen_siirto(ekan_siirto):
             return None
 
         if tokan_siirto is None:
@@ -41,10 +59,19 @@ class KiviPaperiSakset:
         else:
             voittaja = "second"
 
+        if self._tuomari.ekan_pisteet >= VOITTOJEN_TAVOITE:
+            pelin_voittaja = "first"
+        elif self._tuomari.tokan_pisteet >= VOITTOJEN_TAVOITE:
+            pelin_voittaja = "second"
+        else:
+            pelin_voittaja = None
+
         return {
             "first_move": ekan_siirto,
             "second_move": tokan_siirto,
             "winner": voittaja,
+            "game_over": self.peli_loppunut,
+            "match_winner": pelin_voittaja,
             "score": {
                 "first": self._tuomari.ekan_pisteet,
                 "second": self._tuomari.tokan_pisteet,

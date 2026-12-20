@@ -22,6 +22,7 @@ const siirtonapit = [...document.querySelectorAll("[data-move]")];
 let pelitunnus = null;
 let pelimuoto = null;
 let pyyntoKaynnissa = false;
+let peliPaattynyt = false;
 
 async function pyyda(url, data, method = "POST") {
   const vastaus = await fetch(url, {
@@ -45,7 +46,7 @@ function naytaVirhe(elementti, viesti) {
 
 function paivitaNapit(disabled) {
   siirtonapit.forEach((nappi) => {
-    nappi.disabled = disabled;
+    nappi.disabled = disabled || peliPaattynyt;
   });
 }
 
@@ -58,6 +59,8 @@ function asetaPelinakyma(mode) {
   document.querySelector("#first-score").textContent = "0";
   document.querySelector("#second-score").textContent = "0";
   document.querySelector("#draw-score").textContent = "0";
+  peliPaattynyt = false;
+  paivitaNapit(false);
   vuoroteksti.textContent =
     mode === "a" ? "Pelaaja 1, valitse siirtosi." : "Valitse siirtosi.";
   tulosruutu.hidden = true;
@@ -88,7 +91,7 @@ aloituslomake.addEventListener("submit", async (event) => {
 
 document.querySelector("#move-buttons").addEventListener("click", async (event) => {
   const nappi = event.target.closest("[data-move]");
-  if (!nappi || !pelitunnus || pyyntoKaynnissa) return;
+  if (!nappi || !pelitunnus || pyyntoKaynnissa || peliPaattynyt) return;
 
   pelivirhe.hidden = true;
   pyyntoKaynnissa = true;
@@ -110,7 +113,7 @@ document.querySelector("#move-buttons").addEventListener("click", async (event) 
     naytaVirhe(pelivirhe, error.message);
   } finally {
     pyyntoKaynnissa = false;
-    paivitaNapit(false);
+    paivitaNapit(peliPaattynyt);
   }
 });
 
@@ -121,12 +124,20 @@ function naytaKierrostulos(tulos) {
 
   const firstName = pelimuoto === "a" ? "Pelaaja 1" : "Sinä";
   const secondName = pelimuoto === "a" ? "Pelaaja 2" : "Tietokone";
+  const gameWinnerMessage =
+    pelimuoto === "a"
+      ? `${tulos.matchWinner === "first" ? firstName : secondName} voitti viisi kierrosta!`
+      : tulos.matchWinner === "first"
+        ? "Voitit viisi kierrosta!"
+        : "Tietokone voitti viisi kierrosta!";
   const roundWinner =
-    tulos.winner === "draw"
-      ? "Tasapeli"
-      : tulos.winner === "first"
-        ? (pelimuoto === "a" ? `${firstName} voittaa kierroksen` : "Voitit kierroksen")
-        : `${secondName} voittaa kierroksen`;
+    tulos.gameOver
+      ? `Peli päättyi – ${gameWinnerMessage}`
+      : tulos.winner === "draw"
+        ? "Tasapeli"
+        : tulos.winner === "first"
+          ? (pelimuoto === "a" ? `${firstName} voittaa kierroksen` : "Voitit kierroksen")
+          : `${secondName} voittaa kierroksen`;
 
   tulosruutu.replaceChildren();
   const voittaja = document.createElement("strong");
@@ -136,8 +147,13 @@ function naytaKierrostulos(tulos) {
     `${firstName}: ${siirrot[tulos.firstMove]} · ${secondName}: ${siirrot[tulos.secondMove]}`;
   tulosruutu.append(voittaja, siirrotTeksti);
   tulosruutu.hidden = false;
-  vuoroteksti.textContent =
-    pelimuoto === "a" ? "Pelaaja 1, valitse seuraava siirto." : "Valitse seuraava siirtosi.";
+  peliPaattynyt = tulos.gameOver;
+  vuoroteksti.textContent = peliPaattynyt
+    ? "Peli päättynyt."
+    : pelimuoto === "a"
+      ? "Pelaaja 1, valitse seuraava siirto."
+      : "Valitse seuraava siirtosi.";
+  paivitaNapit(peliPaattynyt);
 }
 
 document.querySelector("#new-game").addEventListener("click", async () => {
@@ -146,6 +162,8 @@ document.querySelector("#new-game").addEventListener("click", async () => {
   const vanhaPelitunnus = pelitunnus;
   pelitunnus = null;
   pelimuoto = null;
+  peliPaattynyt = false;
+  paivitaNapit(false);
   peliruutu.hidden = true;
   aloitusruutu.hidden = false;
   pelivirhe.hidden = true;

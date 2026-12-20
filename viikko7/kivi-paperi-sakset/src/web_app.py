@@ -125,6 +125,10 @@ class KPSRequestHandler(BaseHTTPRequestHandler):
                 self._laheta_json(404, {"error": "Peliä ei löydy. Aloita uusi peli."})
                 return
 
+            if istunto.peli.peli_loppunut:
+                self._laheta_json(409, {"error": "Peli on jo päättynyt."})
+                return
+
             if not istunto.peli.onko_kelvollinen_siirto(siirto):
                 self._laheta_json(400, {"error": "Valitse kivi, paperi tai sakset."})
                 return
@@ -151,6 +155,8 @@ class KPSRequestHandler(BaseHTTPRequestHandler):
                 "firstMove": kierros["first_move"],
                 "secondMove": kierros["second_move"],
                 "winner": kierros["winner"],
+                "gameOver": kierros["game_over"],
+                "matchWinner": kierros["match_winner"],
                 "score": kierros["score"],
             },
         )
