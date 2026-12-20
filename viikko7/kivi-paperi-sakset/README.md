@@ -19,3 +19,14 @@ Web-käyttöliittymässä voi pelata kaksinpeliä samalla laitteella tai valita 
 ```sh
 uv run python src/index.py
 ```
+
+## Robot Framework -testit
+
+Robot-testit käynnistävät web-palvelimen automaattisesti ja testaavat käyttöliittymän tarjoilun sekä pelin HTTP-rajapinnan eri pelimuodoissa:
+
+```sh
+uv run robotcode analyze code src/tests/
+uv run robot src
+```
+
+Virtuaaliympäristön aktivoimisen jälkeen testit voi ajaa myös suoraan komennolla `robot src`. Testipalvelin käyttää porttia 8000, jonka tulee olla vapaana testien ajon aikana.

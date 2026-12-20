@@ -4,3 +4,8 @@ version = "0.1.0"
 description = ""
 requires-python = ">=3.14"
 dependencies = []
+
+[dependency-groups]
+dev = [
+    "robotcode[analyze,repl,runner]>=2.9.0",
+]

@@ -1,0 +1,147 @@
+*** Settings ***
+Library           Process
+Library           ${CURDIR}${/}libraries${/}game_api.py
+Suite Setup       Start Web Server
+Suite Teardown    Stop Web Server
+Test Setup        Initialize Test
+Test Teardown     Delete Test Game
+
+*** Variables ***
+${PROJECT_ROOT}    ${CURDIR}${/}../..
+${GAME_ID}         ${NONE}
+
+*** Test Cases ***
+Game Page Is Served
+    ${status}    ${page}=    Get Page
+    Should Be Equal As Integers    ${status}    200
+    Should Contain    ${page}    <title>Kivi, paperi, sakset</title>
+    Should Contain    ${page}    Valitse vastustaja.
+
+All Game Modes Create A Session
+    [Template]    Game Mode Creates A Session
+    a
+    b
+    c
+
+Unsupported Game Mode Is Rejected
+    ${status}    ${response}=    Create Game    unknown
+    Should Be Equal As Integers    ${status}    400
+    Should Contain    ${response}[error]    pelimuoto
+
+Easy AI Updates The Score And Reports The Round
+    ${status}    ${game}=    Start Game    b
+    Should Be Equal As Integers    ${status}    201
+
+    ${status}    ${round}=    Play Move    ${game}[gameId]    s
+    Should Be Equal As Integers    ${status}    200
+    Should Be Equal    ${round}[status]    round-complete
+    Should Be Equal    ${round}[firstMove]    s
+    Should Be Equal    ${round}[secondMove]    p
+    Should Be Equal    ${round}[winner]    first
+    Should Be Equal As Integers    ${round}[score][first]    1
+    Should Be Equal As Integers    ${round}[score][second]    0
+
+Easy AI Tracks Draws Across Rounds
+    ${status}    ${game}=    Start Game    b
+    Should Be Equal As Integers    ${status}    201
+
+    ${status}    ${first_round}=    Play Move    ${game}[gameId]    s
+    Should Be Equal    ${first_round}[winner]    first
+
+    ${status}    ${second_round}=    Play Move    ${game}[gameId]    s
+    Should Be Equal    ${second_round}[winner]    draw
+    Should Be Equal As Integers    ${second_round}[score][first]    1
+    Should Be Equal As Integers    ${second_round}[score][second]    0
+    Should Be Equal As Integers    ${second_round}[score][draws]    1
+
+Advanced AI Learns The Repeated Player Move
+    ${status}    ${game}=    Start Game    c
+    Should Be Equal As Integers    ${status}    201
+
+    ${status}    ${first_round}=    Play Move    ${game}[gameId]    p
+    Should Be Equal As Integers    ${status}    200
+    Should Be Equal    ${first_round}[secondMove]    k
+    Should Be Equal    ${first_round}[winner]    first
+
+    ${status}    ${second_round}=    Play Move    ${game}[gameId]    p
+    Should Be Equal As Integers    ${status}    200
+    Should Be Equal    ${second_round}[secondMove]    k
+
+    ${status}    ${third_round}=    Play Move    ${game}[gameId]    p
+    Should Be Equal As Integers    ${status}    200
+    Should Be Equal    ${third_round}[secondMove]    s
+    Should Be Equal    ${third_round}[winner]    second
+
+Two Players Submit Moves In Turn
+    ${status}    ${game}=    Start Game    a
+    Should Be Equal As Integers    ${status}    201
+
+    ${status}    ${waiting}=    Play Move    ${game}[gameId]    p
+    Should Be Equal As Integers    ${status}    200
+    Should Be Equal    ${waiting}[status]    waiting-for-second-player
+
+    ${status}    ${round}=    Play Move    ${game}[gameId]    k
+    Should Be Equal As Integers    ${status}    200
+    Should Be Equal    ${round}[firstMove]    p
+    Should Be Equal    ${round}[secondMove]    k
+    Should Be Equal    ${round}[winner]    first
+    Should Be Equal As Integers    ${round}[score][first]    1
+
+Invalid Move Is Rejected Without Changing The Game
+    ${status}    ${game}=    Start Game    b
+    Should Be Equal As Integers    ${status}    201
+
+    ${status}    ${error}=    Play Move    ${game}[gameId]    invalid
+    Should Be Equal As Integers    ${status}    400
+    Should Contain    ${error}[error]    kivi, paperi tai sakset
+
+    ${status}    ${round}=    Play Move    ${game}[gameId]    s
+    Should Be Equal As Integers    ${status}    200
+    Should Be Equal    ${round}[secondMove]    p
+    Should Be Equal As Integers    ${round}[score][first]    1
+
+Unknown Game Cannot Be Played
+    ${status}    ${error}=    Play Move    missing-game    k
+    Should Be Equal As Integers    ${status}    404
+    Should Contain    ${error}[error]    Peliä ei löydy
+
+*** Keywords ***
+Start Web Server
+    Start Process    uv    run    python    src/web_app.py
+    ...    cwd=${PROJECT_ROOT}
+    ...    alias=web_server
+    ...    stdout=DEVNULL
+    ...    stderr=DEVNULL
+    Wait Until Keyword Succeeds    10 seconds    500 milliseconds    Web Server Should Be Ready
+
+Web Server Should Be Ready
+    ${status}    ${page}=    Get Page
+    Should Be Equal As Integers    ${status}    200
+
+Stop Web Server
+    Terminate Process    web_server    kill=True
+
+Initialize Test
+    Set Test Variable    ${GAME_ID}    ${NONE}
+
+Delete Test Game
+    ${game_id}=    Get Variable Value    \${GAME_ID}    ${NONE}
+    IF    $game_id is not None
+        ${status}    ${response}=    Delete Game    ${game_id}
+        Should Be Equal As Integers    ${status}    200
+    END
+
+Start Game
+    [Arguments]    ${mode}
+    ${status}    ${response}=    Create Game    ${mode}
+    IF    $status == 201
+        Set Test Variable    ${GAME_ID}    ${response}[gameId]
+    END
+    RETURN    ${status}    ${response}
+
+Game Mode Creates A Session
+    [Arguments]    ${mode}
+    ${status}    ${game}=    Start Game    ${mode}
+    Should Be Equal As Integers    ${status}    201
+    Should Be Equal    ${game}[mode]    ${mode}
+    Should Not Be Empty    ${game}[gameId]
