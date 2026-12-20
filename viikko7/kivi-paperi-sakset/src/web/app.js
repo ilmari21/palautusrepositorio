@@ -130,10 +130,10 @@ function naytaKierrostulos(tulos) {
   const secondName = pelimuoto === "a" ? "Pelaaja 2" : "Tietokone";
   const gameWinnerMessage =
     pelimuoto === "a"
-      ? `${tulos.matchWinner === "first" ? firstName : secondName} voitti viisi kierrosta!`
+      ? `${tulos.matchWinner === "first" ? firstName : secondName} voitti pelin!`
       : tulos.matchWinner === "first"
-        ? "Voitit viisi kierrosta!"
-        : "Tietokone voitti viisi kierrosta!";
+        ? "Voitit pelin!"
+        : "Tietokone voitti pelin!";
   const roundWinner =
     tulos.gameOver
       ? `Peli päättyi – ${gameWinnerMessage}`

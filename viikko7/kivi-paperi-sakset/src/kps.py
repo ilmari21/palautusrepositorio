@@ -1,7 +1,8 @@
 from tuomari import Tuomari
 
 
-VOITTOJEN_TAVOITE = 5
+VOITTOMINIMI = 3
+MINIMIJOHTO = 2
 
 
 class KiviPaperiSakset:
@@ -31,10 +32,22 @@ class KiviPaperiSakset:
 
     @property
     def peli_loppunut(self):
-        return (
-            self._tuomari.ekan_pisteet >= VOITTOJEN_TAVOITE
-            or self._tuomari.tokan_pisteet >= VOITTOJEN_TAVOITE
-        )
+        return self.pelin_voittaja is not None
+
+    @property
+    def pelin_voittaja(self):
+        piste_ero = self._tuomari.ekan_pisteet - self._tuomari.tokan_pisteet
+        if (
+            self._tuomari.ekan_pisteet >= VOITTOMINIMI
+            and piste_ero >= MINIMIJOHTO
+        ):
+            return "first"
+        if (
+            self._tuomari.tokan_pisteet >= VOITTOMINIMI
+            and piste_ero <= -MINIMIJOHTO
+        ):
+            return "second"
+        return None
 
     def pelaa_kierros(self, ekan_siirto, tokan_siirto=None):
         if self.peli_loppunut or not self.onko_kelvollinen_siirto(ekan_siirto):
@@ -59,19 +72,12 @@ class KiviPaperiSakset:
         else:
             voittaja = "second"
 
-        if self._tuomari.ekan_pisteet >= VOITTOJEN_TAVOITE:
-            pelin_voittaja = "first"
-        elif self._tuomari.tokan_pisteet >= VOITTOJEN_TAVOITE:
-            pelin_voittaja = "second"
-        else:
-            pelin_voittaja = None
-
         return {
             "first_move": ekan_siirto,
             "second_move": tokan_siirto,
             "winner": voittaja,
             "game_over": self.peli_loppunut,
-            "match_winner": pelin_voittaja,
+            "match_winner": self.pelin_voittaja,
             "score": {
                 "first": self._tuomari.ekan_pisteet,
                 "second": self._tuomari.tokan_pisteet,
