@@ -2,23 +2,55 @@ from tuomari import Tuomari
 
 
 class KiviPaperiSakset:
-    def pelaa(self):
-        tuomari = Tuomari()
+    def __init__(self):
+        self._tuomari = Tuomari()
 
+    def pelaa(self):
         while True:
             ekan_siirto = self._ensimmaisen_siirto()
-            tokan_siirto = self._toisen_siirto()
-            self._nayta_tokan_siirto(tokan_siirto)
-
-            if not self._onko_ok_siirto(ekan_siirto) or not self._onko_ok_siirto(tokan_siirto):
+            kierros = self.pelaa_kierros(ekan_siirto)
+            if kierros is None:
                 break
 
-            tuomari.kirjaa_siirto(ekan_siirto, tokan_siirto)
-            print(tuomari)
-            self._peli_kierroksen_jalkeen(ekan_siirto)
+            self._nayta_tokan_siirto(kierros["second_move"])
+            print(self._tuomari)
 
         print("Kiitos!")
-        print(tuomari)
+        print(self._tuomari)
+
+    def pelaa_kierros(self, ekan_siirto, tokan_siirto=None):
+        if not self.onko_kelvollinen_siirto(ekan_siirto):
+            return None
+
+        if tokan_siirto is None:
+            tokan_siirto = self._toisen_siirto()
+
+        if not self.onko_kelvollinen_siirto(tokan_siirto):
+            return None
+
+        ekan_pisteet = self._tuomari.ekan_pisteet
+        tasapelit = self._tuomari.tasapelit
+
+        self._tuomari.kirjaa_siirto(ekan_siirto, tokan_siirto)
+        self._peli_kierroksen_jalkeen(ekan_siirto)
+
+        if self._tuomari.tasapelit > tasapelit:
+            voittaja = "draw"
+        elif self._tuomari.ekan_pisteet > ekan_pisteet:
+            voittaja = "first"
+        else:
+            voittaja = "second"
+
+        return {
+            "first_move": ekan_siirto,
+            "second_move": tokan_siirto,
+            "winner": voittaja,
+            "score": {
+                "first": self._tuomari.ekan_pisteet,
+                "second": self._tuomari.tokan_pisteet,
+                "draws": self._tuomari.tasapelit,
+            },
+        }
 
     def _ensimmaisen_siirto(self):
         return input("Ensimmäisen pelaajan siirto: ")
@@ -26,13 +58,13 @@ class KiviPaperiSakset:
     def _toisen_siirto(self):
         raise Exception("Tämä metodi pitää korvata aliluokassa")
 
-    def _nayta_tokan_siirto(self, siirto):
-        pass
+    def _nayta_tokan_siirto(self, _siirto):
+        del _siirto
 
-    def _peli_kierroksen_jalkeen(self, ensimmaisen_siirto):
-        pass
+    def _peli_kierroksen_jalkeen(self, _ensimmaisen_siirto):
+        del _ensimmaisen_siirto
 
-    def _onko_ok_siirto(self, siirto):
+    def onko_kelvollinen_siirto(self, siirto):
         return siirto in ("k", "p", "s")
 
 

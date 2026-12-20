@@ -1,0 +1,21 @@
+# Kivi, paperi, sakset
+
+Projektissa on komentoriviversio ja selaimessa pelattava käyttöliittymä. Web-versio käyttää samaa peliluokkien ja tuomarin logiikkaa kuin komentoriviversio.
+
+## Web-käyttöliittymä
+
+Käynnistä palvelin projektin juurihakemistosta:
+
+```sh
+uv run python src/web_app.py
+```
+
+Avaa selaimessa [http://127.0.0.1:8000](http://127.0.0.1:8000). Palvelin kuuntelee vain paikallisella koneella eikä käytä porttia 5000. Pysäytä se painamalla `Ctrl+C`.
+
+Web-käyttöliittymässä voi pelata kaksinpeliä samalla laitteella tai valita helpon tai muistavan tekoälyn. Pelitila säilyy palvelimen muistissa palvelimen käynnissäolon ajan.
+
+## Komentoriviversio
+
+```sh
+uv run python src/index.py
+```

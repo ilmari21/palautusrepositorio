@@ -4,6 +4,7 @@ from tekoaly import Tekoaly
 
 class KPSTekoaly(KiviPaperiSakset):
     def __init__(self, tekoaly=None):
+        super().__init__()
         self._tekoaly = tekoaly if tekoaly is not None else Tekoaly()
 
     def _toisen_siirto(self):
